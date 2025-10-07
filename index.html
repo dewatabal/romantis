@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Cek Persentase Pacar — By Saputra</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#0b0424; --bg2:#14082f;
+    --neon1:#ff66c4; --neon2:#9b6bff; --accent:#ff4da6;
+    --muted:#cdbde0;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+  html,body{height:100%;margin:0;background:radial-gradient(600px 400px at 10% 10%, rgba(155,107,255,0.06), transparent), linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--muted);-webkit-font-smoothing:antialiased}
+  .wrap{width:100%;max-width:980px;margin:28px auto;padding:20px;border-radius:18px;position:relative}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(155,107,255,0.08);backdrop-filter:blur(6px);border-radius:14px;padding:18px;box-shadow:0 10px 40px rgba(10,8,20,0.6)}
+  header{display:flex;gap:14px;align-items:center}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--neon1),var(--neon2));display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:26px;box-shadow:0 8px 30px rgba(155,107,255,0.12)}
+  h1{margin:0;color:#ffedf8;font-size:20px}
+  p.lead{margin:4px 0 0;color:rgba(255,255,255,0.55);font-size:13px}
+
+  .layout{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:16px}
+  .left{min-height:280px}
+  .right{display:flex;flex-direction:column;gap:12px}
+
+  .inputs{display:flex;gap:10px}
+  .field{flex:1;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:10px;padding:8px;border:1px solid rgba(255,255,255,0.03)}
+  input[type=text]{width:100%;background:transparent;border:0;color:var(--muted);font-size:14px;outline:none;padding:8px}
+
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  button{cursor:pointer;padding:10px 14px;border-radius:10px;border:0;font-weight:700;color:white}
+  .btn-check{background:linear-gradient(90deg,var(--neon1),var(--neon2));box-shadow:0 10px 36px rgba(155,107,255,0.12)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px dashed rgba(255,255,255,0.04)}
+  .btn-wa{background:#25D366;color:#042;padding:10px 12px;border-radius:10px;font-weight:800}
+
+  .resultCard{margin-top:14px;padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.015),transparent);border:1px solid rgba(255,255,255,0.02);display:flex;gap:12px;align-items:center}
+  .portrait{width:100px;height:100px;border-radius:12px;background:linear-gradient(135deg,rgba(255,90,166,0.06),rgba(155,107,255,0.05));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:var(--neon1);position:relative;overflow:visible}
+  .bigHeart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.8);width:140px;height:140px;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,77,166,0.12), rgba(155,107,255,0.06));filter:blur(8px);opacity:0.85;z-index:0;pointer-events:none}
+  .names{font-weight:800;font-size:18px;color:#fff;z-index:2}
+  .percent{font-size:48px;font-weight:900;color:var(--neon1);text-shadow:0 6px 30px rgba(255,77,166,0.08)}
+  .bar{height:12px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;margin-top:8px}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--neon2),var(--neon1));width:0%;transition:width 900ms cubic-bezier(.2,.9,.3,1)}
+
+  .desc{color:rgba(255,255,255,0.65);margin-top:8px;font-size:14px}
+  .special{display:none;flex-direction:column;gap:8px;align-items:center}
+  .special.show{display:flex}
+
+  .sideCard{padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.02)}
+  .rangeList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rangeItem{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px;color:var(--muted)}
+
+  /* neon glow small */
+  .glow {text-shadow:0 6px 24px rgba(155,107,255,0.16);}
+
+  /* floating hearts (absolute inside portrait area) */
+  .heartsContainer{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:visible;z-index:5}
+
+  /* sparkles */
+  .sparkle{position:absolute;width:6px;height:6px;border-radius:50%;background:linear-gradient(90deg,#fff,#ffd7ff);box-shadow:0 0 12px rgba(255,200,255,0.9);opacity:0.9;pointer-events:none}
+
+  footer{margin-top:14px;color:rgba(255,255,255,0.45);font-size:13px;text-align:center}
+
+  /* responsive */
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .right{order:2}
+    .portrait{width:88px;height:88px}
+    .percent{font-size:40px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <header>
+      <div class="logo">❤</div>
+      <div>
+        <h1 class="glow">Cek Persentase Pacar — By Saputra</h1>
+        <p class="lead">Tema ungu & pink neon • Isi nama → Cek Cinta → Dapet kata puitis & efek keren ✨</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- left: main -->
+      <div class="left">
+        <div class="inputs" style="margin-top:12px">
+          <label class="field"><input id="nameA" type="text" placeholder="Nama kamu — contoh: Saputra"></label>
+          <label class="field"><input id="nameB" type="text" placeholder="Nama pacar — contoh: Eka"></label>
+        </div>
+
+        <div class="actions">
+          <button id="btnCheck" class="btn-check">💘 Cek Cinta</button>
+          <button id="btnRandom" class="btn-ghost">🎲 Acak Nama</button>
+          <button id="btnCopy" class="btn-ghost" style="color:#fff;background:rgba(255,255,255,0.04)">📋 Salin Hasil</button>
+          <button id="btnAudioToggle" class="btn-ghost" style="color:#fff;background:rgba(255,255,255,0.04)">🔊 Musik: Mati</button>
+        </div>
+
+        <div class="resultCard" style="margin-top:14px;position:relative;overflow:visible">
+          <div class="portrait" id="portraitArea">
+            <div class="bigHeart" id="bigHeart"></div>
+            <div class="heartsContainer" id="heartsContainer"></div>
+            <div style="position:relative;z-index:6" id="portraitText">♡</div>
+          </div>
+
+          <div style="flex:1;position:relative;z-index:6">
+            <div class="names" id="displayNames">Someone ❤️ Someone</div>
+            <div class="percent" id="percent">—%</div>
+            <div class="bar" aria-hidden><i id="barFill"></i></div>
+            <div class="desc" id="desc">Tekan <strong>Cek Cinta</strong>. Hasil yang tinggi akan memicu efek neon & hati terbang.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="card">
+          <div id="special" class="special">
+            <div class="glow" id="romanticText" style="color:#ffd6f6;font-weight:700">Kamu membuat hari-hariku berwarna ungu & pink...</div>
+            <div id="cheekyText" style="color:rgba(255,200,255,0.8)">(Hati-hati, bikin yang lihat langsung salting 😳)</div>
+          </div>
+          <div id="emptyPanel">Jika hasil 80% ke atas akan ada magic neon & animasi love loop ✨</div>
+        </div>
+      </div>
+
+      <!-- right: side -->
+      <div class="right">
+        <div class="sideCard">
+          <div style="font-weight:800;color:#fff">Bagikan</div>
+          <div style="font-size:13px;margin-top:8px;color:var(--muted)">Tombol aktif setelah cek hasil.</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button id="btnWA" class="btn-wa" disabled>💬 Share ke pacar kamu</button>
+          </div>
+          <div style="margin-top:8px;font-size:13px;color:var(--muted)">Teks share otomatis puitis dan disesuaikan dengan persentase.</div>
+        </div>
+
+        <div class="sideCard">
+          <div style="font-weight:800;color:#fff">Kategori & Kata-kata (puitis)</div>
+          <div class="rangeList" style="margin-top:10px">
+            <div class="rangeItem"><strong>0–20% 💔</strong><br><small>“Mungkin belum saatnya; rindu tetap tenang menunggu fajar.”</small></div>
+            <div class="rangeItem"><strong>21–40% 🌱</strong><br><small>“Ada bibit yang lembut; rawat dengan kisah kecil setiap hari.”</small></div>
+            <div class="rangeItem"><strong>41–60% 💖</strong><br><small>“Rasa mulai mekar—setiap tatap menulis syair baru.”</small></div>
+            <div class="rangeItem"><strong>61–80% 💘</strong><br><small>“Cinta ini hangat, nyaman—seperti rumah yang menunggu pulang.”</small></div>
+            <div class="rangeItem"><strong>81–90% 😳</strong><br><small>“Nyaris sempurna; detik-detik bersama berkilau seperti neon malam.”</small></div>
+            <div class="rangeItem"><strong>91–100% 🔥</strong><br><small>“Cinta sejati; peluklah erat—dunia jadi milik kalian berdua.”</small></div>
+          </div>
+        </div>
+
+        <div class="sideCard">
+          <div style="font-weight:800;color:#fff">Tips</div>
+          <ul style="margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5">
+            <li>Isi nama dengan ejaan yang diinginkan — hasil konsisten jika nama sama.</li>
+            <li>Gunakan tombol musik untuk hidupkan melodi piano lembut (butuh gesture di beberapa browser).</li>
+            <li>Bagikan ke WA untuk bikin pacar kamu auto salting 😳💜</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer>Ini Di Buat Saputra — gunakan dengan penuh cinta dan sopan 💜</footer>
+  </div>
+</div>
+
+<!-- canvases -->
+<canvas id="confettiCanvas" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>
+
+<script>
+/* ---------------- Utilities & Elements ---------------- */
+const nameA = document.getElementById('nameA');
+const nameB = document.getElementById('nameB');
+const btnCheck = document.getElementById('btnCheck');
+const btnRandom = document.getElementById('btnRandom');
+const btnCopy = document.getElementById('btnCopy');
+const btnWA = document.getElementById('btnWA');
+const btnAudioToggle = document.getElementById('btnAudioToggle');
+
+const displayNames = document.getElementById('displayNames');
+const percentEl = document.getElementById('percent');
+const barFill = document.getElementById('barFill');
+const desc = document.getElementById('desc');
+const special = document.getElementById('special');
+const emptyPanel = document.getElementById('emptyPanel');
+const romanticText = document.getElementById('romanticText');
+const cheekyText = document.getElementById('cheekyText');
+const portraitText = document.getElementById('portraitText');
+const heartsContainer = document.getElementById('heartsContainer');
+const confettiCanvas = document.getElementById('confettiCanvas');
+const bigHeart = document.getElementById('bigHeart');
+
+function sanitizeName(s){ return (s||'').trim() || 'Someone'; }
+function seedFromNames(a,b){
+  return (a+"::"+b).split('').reduce((acc,ch,i)=>((acc*31)+(ch.charCodeAt(0)||1)+i)%1000000007,97);
+}
+function seededRandom(seed){
+  let t = seed % 2147483647; if(t<=0) t+=2147483646;
+  return function(){ t = t * 16807 % 2147483647; return (t-1)/2147483646; }
+}
+function computePercent(a,b){
+  const seed = seedFromNames(a.toLowerCase(), b.toLowerCase());
+  const rnd = seededRandom(seed);
+  let p = Math.floor(rnd()*101);
+  const common = [...new Set(a.toLowerCase())].filter(ch => b.toLowerCase().includes(ch)).length;
+  p = Math.min(100, p + Math.floor(common/2));
+  if(Math.abs(p - 100) <= 2 && rnd() > 0.55) p = 100;
+  return p;
+}
+
+/* Puitis messages (neon style) */
+function getRangeMessage(p, a, b){
+  if(p<=20) return {short:'Masih butuh waktu—rindu menunggu fajar.', long:`${a}, mungkin bukan sekarang. Tetapi rindu ini setia menunggu sampai hatimu terbuka.`};
+  if(p<=40) return {short:'Bibit cinta—lembut penuh harap.', long:`${a} & ${b}, rawat setiap senyum, karena di sana benih manis akan tumbuh menjadi cerita.`};
+  if(p<=60) return {short:'Mekar perlahan—hangat di tiap tatap.', long:`${a} & ${b}, langkah kecil kalian menulis lagu yang tak cepat pudar.`};
+  if(p<=80) return {short:'Nyaman & manis—cinta tumbuh rapi.', long:`${a} & ${b}, jaga kelembutan ini seperti cahaya yang tak pernah padam.`};
+  if(p<=90) return {short:'Nyaris sempurna—kilau neon malam.', long:`${a} & ${b}, detik-detik kalian berkilau seperti neon; peluk erat dan simpan momen.`};
+  return {short:'Cinta sejati—api & keabadian.', long:`${a} & ${b}, ini bukan angka semata—ini janji kecil dari semesta. Berjalanlah bersama, rindumu menjadi cerita.`};
+}
+
+/* Animate percent */
+function easeOutCubic(t){ return 1 - Math.pow(1-t,3); }
+function animatePercent(to, duration=900){
+  const start = performance.now();
+  const from = 0;
+  return new Promise(resolve=>{
+    function tick(now){
+      const elapsed = now - start;
+      const t = Math.min(1, elapsed/duration);
+      const current = Math.floor(from + (to - from) * easeOutCubic(t));
+      percentEl.textContent = current + '%';
+      barFill.style.width = current + '%';
+      if(t < 1) requestAnimationFrame(tick); else resolve();
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* Floating neon hearts DOM */
+function spawnHearts(count=20){
+  for(let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.style.position='absolute';
+    const parent = document.getElementById('portraitArea');
+    const pr = parent.getBoundingClientRect();
+    const startX = pr.left + pr.width/2 + (Math.random()-0.5)*60;
+    const startY = pr.top + pr.height/2 + (Math.random()-0.5)*30;
+    el.style.left = startX + 'px';
+    el.style.top = startY + 'px';
+    const size = 8 + Math.random()*22;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.zIndex = 40;
+    el.style.pointerEvents = 'none';
+    el.style.background = `radial-gradient(circle at 30% 30%, ${lightenColor('--neon1',0.1)}, ${lightenColor('--neon2',0.05)})`;
+    // fallback style for browsers: use emoji heart
+    el.innerHTML = '💜';
+    el.style.fontSize = (8 + Math.random()*20) + 'px';
+    document.body.appendChild(el);
+    animateFloating(el);
+    setTimeout(()=>{ if(el && el.parentNode) el.parentNode.removeChild(el); }, 3200 + Math.random()*800);
+  }
+}
+function animateFloating(el){
+  const start = performance.now();
+  const dur = 1800 + Math.random()*1200;
+  const drift = (Math.random()-0.5)*200;
+  const endY = parseFloat(el.style.top) - (160 + Math.random()*220);
+  function frame(now){
+    const t = Math.min(1, (now-start)/dur);
+    const ease = 1 - Math.pow(1-t,3);
+    const curX = parseFloat(el.style.left) + drift * ease;
+    const curY = parseFloat(el.style.top) + (endY - parseFloat(el.style.top)) * ease;
+    el.style.left = curX + 'px';
+    el.style.top = curY + 'px';
+    el.style.opacity = String(1 - ease);
+    el.style.transform = `rotate(${ease*720}deg)`;
+    if(t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* Confetti (canvas) */
+function launchConfetti(){
+  const canvas = confettiCanvas;
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+  const pieces = [];
+  const colors = ['#ff66c4','#9b6bff','#ffd7ff','#ff9fd6'];
+  for(let i=0;i<140;i++){
+    pieces.push({x:Math.random()*W,y:Math.random()*-H,vy:2+Math.random()*6,vx:(Math.random()-0.5)*6,r:4+Math.random()*9,c:colors[Math.floor(Math.random()*colors.length)],rot:Math.random()*360,vr:(Math.random()-0.5)*10});
+  }
+  let t=0;
+  function frame(){
+    ctx.clearRect(0,0,W,H); t++;
+    pieces.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); ctx.restore();
+      if(p.y>H+30){ p.y=-40; p.x=Math.random()*W; }
+    });
+    if(t<340) requestAnimationFrame(frame); else ctx.clearRect(0,0,W,H);
+  }
+  frame();
+  window.addEventListener('resize', ()=>{ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; });
+}
+
+/* ---------- AUDIO: WebAudio light ---------- */
+let audioCtx=null, audioEnabled=false, masterGain=null, bgInterval=null;
+function initAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.12;
+  masterGain.connect(audioCtx.destination);
+}
+function playFinishMelody(){
+  if(!audioEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 (warm arpeggio)
+  notes.forEach((freq,i)=>{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = 0;
+    osc.connect(gain); gain.connect(masterGain);
+    osc.start(now + i*0.12);
+    gain.gain.linearRampToValueAtTime(0.14, now + i*0.12 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.12 + 1.2);
+    osc.stop(now + i*0.12 + 1.25);
+  });
+}
+function playMotif(){
+  if(!audioEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const motif = [392, 523.25]; // G4, C5
+  motif.forEach((f,i)=>{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type='triangle'; o.frequency.value=f; g.gain.value=0;
+    o.connect(g); g.connect(masterGain);
+    o.start(now + i*0.06);
+    g.gain.linearRampToValueAtTime(0.08, now + i*0.06 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + i*0.06 + 0.9);
+    o.stop(now + i*0.06 + 1.0);
+  });
+}
+function startBackgroundMotif(){ if(audioEnabled){ playMotif(); bgInterval = setInterval(playMotif, 3600); } }
+function stopBackgroundMotif(){ if(bgInterval){ clearInterval(bgInterval); bgInterval=null; } }
+
+/* ---------- Update UI ---------- */
+function animatePortraitPulse(){
+  portraitText.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:900,iterations:2});
+}
+async function updateUI(a,b,p){
+  displayNames.textContent = `${a} ❤️ ${b}`;
+  desc.textContent = getRangeMessage(p,a,b).short;
+  const initials = (a.split(' ')[0]||a).charAt(0).toUpperCase() + (b.split(' ')[0]||b).charAt(0).toUpperCase();
+  portraitText.textContent = initials;
+  await animatePercent(p,900);
+  if(p >= 80){
+    // strong effects
+    special.classList.add('show');
+    romanticText.textContent = getRangeMessage(p,a,b).long;
+    cheekyText.textContent = '(Efek Neon & Love Loop aktif — siap bikin salting!)';
+    spawnHearts(28);
+    launchConfetti();
+    if(audioEnabled) playFinishMelody();
+    bigHeart.style.transform = 'translate(-50%,-50%) scale(1.04)';
+    setTimeout(()=>{ bigHeart.style.transform = 'translate(-50%,-50%) scale(0.85)'; }, 900);
+  } else {
+    special.classList.remove('show');
+    spawnHearts(10 + Math.floor(Math.random()*8));
+    if(audioEnabled) playMotif();
+  }
+  animatePortraitPulse();
+  btnWA.disabled = false;
+}
+
+/* ---------- Event Listeners ---------- */
+btnCheck.addEventListener('click', ()=>{
+  const a = sanitizeName(nameA.value);
+  const b = sanitizeName(nameB.value);
+  const p = computePercent(a,b);
+  updateUI(a,b,p);
+});
+
+btnRandom.addEventListener('click', ()=>{
+  const sampleA = ['Saputra','Nadia','Aldi','Maya','Fauzi','Lia','Rafi','Eka','Dinda','Arif','Putri','Rania'];
+  const sampleB = ['Eka','Bayu','Sari','Irfan','Putri','Gita','Tono','Salsa','Rania','Kevin'];
+  nameA.value = sampleA[Math.floor(Math.random()*sampleA.length)];
+  nameB.value = sampleB[Math.floor(Math.random()*sampleB.length)];
+});
+
+btnCopy.addEventListener('click', async ()=>{
+  const txt = buildShareText();
+  try{ await navigator.clipboard.writeText(txt); btnCopy.textContent='Tersalin!'; setTimeout(()=>btnCopy.textContent='📋 Salin Hasil',1200); }catch(e){ alert('Tidak bisa salin otomatis — copy manual saja.'
